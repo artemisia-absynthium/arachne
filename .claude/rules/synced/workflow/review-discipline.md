@@ -30,13 +30,15 @@ one is `respond-to-pr-review`. This rule is about how a finding is communicated.
 - **Reply in-thread before pushing a fix for a major**: restate the invariant you understood
   and the fix shape you intend. Minutes of asynchronous dialogue replace whole rounds spent
   discovering a misunderstanding after the code exists.
-- **Device or hardware evidence belongs to the author, and runs exactly once — on the final
-  HEAD.** Behaviour the simulator or CI cannot exercise (offline media, real transport drops,
-  sensor paths) is verified on hardware with the evidence in the PR body. Sequence it last: all
-  review rounds resolved, the final HEAD pushed, then the single device pass. Never request a
-  device run mid-loop — any code change after the run invalidates its evidence and forces a
-  repeat of someone's hardware time. The device pass gates the merge, not ready-for-review: a PR
-  may go ready with the evidence stated as owed before merge.
+- **Device or hardware evidence belongs to the author, and is gathered before the pull request
+  opens.** Behaviour the simulator or CI cannot exercise (offline media, real transport drops,
+  sensor paths) is verified on hardware, on the head that opens the pull request, with the
+  evidence in the PR body: it is one of the conditions for opening one (`git-discipline.md`), so
+  a PR never opens with that evidence owed. Sequence it last among the local steps: local review
+  rounds resolved, the history final, then the device pass. A review round that changes what the
+  evidence covered invalidates it, and the pass is repeated once, on the final head, after every
+  round is resolved — never mid-loop, where each further change costs someone's hardware time
+  again.
 
 ## Both sides
 

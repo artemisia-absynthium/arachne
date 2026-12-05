@@ -1,5 +1,5 @@
 ---
-description: The branch model is read from the repo's config, never assumed; fetch before starting on a shared branch and before every rebase; push once when the changeset is final; rewrites gated by branch kind; on GitHub, PRs that build on each other are linked into a stack when opened and merge from the top; a merged branch is deleted in the same step; docs-only diffs skip the PR
+description: The branch model is read from the repo's config, never assumed; fetch before starting on a shared branch and before every rebase; commits stay local until the pull request is openable, then the push, the PR and the merge of a human-approved PR need no go, and an open PR's branch is never rewritten; rewrites gated by branch kind; on GitHub, PRs that build on each other are linked into a stack when opened and merge from the top; a merged branch is deleted in the same step; docs-only diffs skip the PR
 ---
 
 # Git discipline
@@ -11,19 +11,39 @@ where git-flow is used, the remote's HEAD for the default branch otherwise — b
 branch, merge or rebase. A repo's names and prefixes are its own; a guessed `main` or `develop`
 lands work on the wrong branch.
 
-## Push once, when the changeset is final
+## Push when the pull request is openable
 
 An unpushed commit is freely editable (squash, reword, drop); a pushed one is shared history.
 Pushing eagerly converts trivial local history editing into force-push requests that protected
-branches refuse. Commit locally as work progresses; push once, when the changeset is final and
-the owner says so. A step that needs the remote — PR creation, a remote CI job — is where the
-workflow waits for that word, not an authorization in itself: green builds and passing suites
-cannot see rendered UI or real behaviour, so the owner's own check is the last verification
-before anything leaves the machine. Review rounds are
-local: fix, re-run locally; on a clean re-run, squash the round-fix commits, then push once and
-open the PR on the owner's word — pushing per round litters the remote branch history. Once a
-PR is open, a received review is answered through `respond-to-pr-review`: the owner reads the
-replies before anything is posted, and the round's push waits for their word like any other.
+branches refuse, and pushing per review round litters the remote branch. The goal is a reviewable
+pull request with a clean history:
+
+- **Commit locally as work progresses.** Commits stay local until the pull request is openable,
+  or until the owner says work is pausing for long: then the topic branch is pushed as it is.
+- **Rewrite before the pull request opens, never after.** Local review rounds are fixed and
+  re-run locally; the topic branch is then rewritten into the history a reviewer should read and
+  pushed, with `--force-with-lease` when it was pushed before. Once the pull request is open the
+  branch is never rewritten: a round's fixes are added as commits.
+- **Openable** means all of these hold: the full local verification is green; a fresh-context
+  review of the final diff found nothing (`review.md`); and the behaviour the change is for, with
+  its look where it has one, has been verified — by the assistant with every means it has, by the
+  owner for what the assistant cannot reach. Green builds and passing suites cannot see rendered
+  UI or real behaviour, so a criterion nobody has verified is where the work stops: the owner is
+  asked, and the criterion is named. It is never left for the reviewer to discover.
+- **No go is needed for a commit, a push of a topic branch or opening its pull request** once
+  those conditions hold. A code-bearing push of a shared branch outside a pull request — a local
+  merge in a repo with no PR route — meets the same conditions first, the review included, since
+  no pull request follows it. Merging a pull request a human has approved at its current head
+  needs no go either; in a stack, so must every pull request the merge carries.
+- **Still on the owner's word:** a release, and the answer to a received review, which goes
+  through `respond-to-pr-review`: the owner reads the replies before anything is posted.
+
+This is the default. An owner who wants a go before a push, a pull request or a merge says so in
+their own instructions, and those govern.
+
+**Why (owner decision):** a go before every push made the owner the gate for a step whose only
+reader is the pull request's reviewer. The diff is read in the pull request, so the conditions for
+opening one carry the weight the go used to; for a merge, the approval does.
 
 ## Fetch before starting on a shared branch, and before every rebase
 
@@ -52,7 +72,7 @@ This section applies only where the remote's host is GitHub (`git remote get-url
 hosts have their own stacking, or none, and keep their own conventions. There, when pull requests
 build on each other — each one's base is the branch of the one below it — they are linked into a
 GitHub stack as they are opened, never left as a chain of bases for someone to stack by hand. Each PR is opened as usual, then `gh stack link <bottom> … <top>` (PR numbers,
-bottom to top; the `github/gh-stack` extension) runs under the same go as opening them; a PR opened
+bottom to top; the `github/gh-stack` extension) runs in the same step as opening them; a PR opened
 later on top is appended the same way. Two consequences change how the stack is planned:
 
 - Every PR in a stack is judged by the rules of the **stack's base** — typically the integration

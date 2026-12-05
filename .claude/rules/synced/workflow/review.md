@@ -1,10 +1,11 @@
 ---
-description: At most one fresh-context read of the assistant's own diff on a risky change; a spawned reviewer is read-only, judges only what the diff touched, and a finding names the invariant, requirement or reproduction behind it
+description: One fresh-context read of the assistant's own final diff before a pull request opens; a spawned reviewer is read-only, judges only what the diff touched, and a finding names the invariant, requirement or reproduction behind it
 ---
 
 # Review — one lens at a time
 
-The assistant adds at most one fresh-context read of its own diff, when the change is risky.
+The assistant runs one fresh-context read of its own final diff before a pull request opens
+(`git-discipline.md`), and repeats it only on the fixes its findings caused.
 
 ## The brief, when a reviewer is spawned
 

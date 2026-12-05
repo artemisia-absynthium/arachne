@@ -73,8 +73,9 @@ after the bump.
 
 1. Add the branch's worktree and pin the consumer to it.
 2. Make the changes — in the dependency's worktree and in the consumer.
-3. Run every test suite on both sides, then the owner's manual test.
-4. On the owner's confirmation, open the dependency's PR.
+3. Run every test suite on both sides, then verify the behaviour as `workflow/git-discipline.md`
+   says: the owner's hands only for what the assistant cannot reach.
+4. Open the dependency's PR once it is openable by that rule.
 5. PR approved → merge, tag (a release cut the way the dependency's branch model prescribes,
    `workflow/git-discipline.md`), remove the worktree (`git worktree remove`) in the same step
    that deletes the merged branch, restore the remote reference and `Package.resolved` in every
