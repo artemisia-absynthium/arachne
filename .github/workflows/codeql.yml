@@ -17,7 +17,10 @@ on:
   pull_request:
     branches: [ "main", "develop" ]
   schedule:
-    - cron: '20 5 * * 4'
+    # Saturday, off the top of the hour. Thursday runs started hours after the
+    # cron time and were twice cancelled in December 2026 with no macOS arm64
+    # runner acquired. Weekend load being lower is an assumption, not a measurement.
+    - cron: '37 2 * * 6'
 
 jobs:
   analyze:
@@ -27,7 +30,7 @@ jobs:
     #   - https://gh.io/supported-runners-and-hardware-resources
     #   - https://gh.io/using-larger-runners (GitHub.com only)
     # Consider using larger runners or machines with greater resources for possible analysis time improvements.
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       # required for all workflows
       security-events: write
@@ -45,8 +48,11 @@ jobs:
         include:
         - language: actions
           build-mode: none
+          runner: ubuntu-latest
+        # Swift needs Xcode for the manual build, so it stays on macOS.
         - language: swift
           build-mode: manual
+          runner: macos-latest
         # CodeQL supports the following values keywords for 'language': 'actions', 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'rust', 'swift'
         # Use `c-cpp` to analyze code written in C, C++ or both
         # Use 'java-kotlin' to analyze code written in Java, Kotlin or both
